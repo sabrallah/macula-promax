@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Add Measurement - {{ client.first_name }} {{ client.last_name }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">Add Measurement - {{ client.first_name }} {{ client.last_name }}</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" id="measurementForm">
+            {{ form.hidden_tag() }}
+            
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        {{ form.visit_date.label(class="form-label") }}
+                        {{ form.visit_date(class="form-control") }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h6 class="mb-0">Right Eye</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    {{ form.right_eye_sph.label(class="form-label") }}
+                                    {{ form.right_eye_sph(class="form-control") }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.right_eye_cyl.label(class="form-label") }}
+                                    {{ form.right_eye_cyl(class="form-control") }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.right_eye_axis.label(class="form-label") }}
+                                    {{ form.right_eye_axis(class="form-control") }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.right_eye_add.label(class="form-label") }}
+                                    {{ form.right_eye_add(class="form-control") }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.right_eye_ep.label(class="form-label") }}
+                                    {{ form.right_eye_ep(class="form-control") }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.right_eye_hp.label(class="form-label") }}
+                                    {{ form.right_eye_hp(class="form-control") }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.right_eye_prism.label(class="form-label") }}
+                                    {{ form.right_eye_prism(class="form-control") }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.right_eye_prism_axis.label(class="form-label") }}
+                                    {{ form.right_eye_prism_axis(class="form-control") }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h6 class="mb-0">Left Eye</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    {{ form.left_eye_sph.label(class="form-label") }}
+                                    {{ form.left_eye_sph(class="form-control") }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.left_eye_cyl.label(class="form-label") }}
+                                    {{ form.left_eye_cyl(class="form-control") }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.left_eye_axis.label(class="form-label") }}
+                                    {{ form.left_eye_axis(class="form-control") }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.left_eye_add.label(class="form-label") }}
+                                    {{ form.left_eye_add(class="form-control") }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.left_eye_ep.label(class="form-label") }}
+                                    {{ form.left_eye_ep(class="form-control") }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.left_eye_hp.label(class="form-label") }}
+                                    {{ form.left_eye_hp(class="form-control") }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.left_eye_prism.label(class="form-label") }}
+                                    {{ form.left_eye_prism(class="form-control") }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.left_eye_prism_axis.label(class="form-label") }}
+                                    {{ form.left_eye_prism_axis(class="form-control") }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">Treatments</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for treatment in form.treatments %}
+                        <div class="col-md-3 mb-2">
+                            <div class="form-check">
+                                {{ treatment(class="form-check-input") }}
+                                {{ treatment.label(class="form-check-label") }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    {{ form.total_amount.label(class="form-label") }}
+                    <div class="input-group">
+                        <span class="input-group-text">$</span>
+                        {{ form.total_amount(class="form-control", id="totalAmount") }}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    {{ form.advance_amount.label(class="form-label") }}
+                    <div class="input-group">
+                        <span class="input-group-text">$</span>
+                        {{ form.advance_amount(class="form-control", id="advanceAmount") }}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    {{ form.remaining_amount.label(class="form-label") }}
+                    <div class="input-group">
+                        <span class="input-group-text">$</span>
+                        {{ form.remaining_amount(class="form-control", id="remainingAmount", readonly=true) }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                {{ form.notes.label(class="form-label") }}
+                {{ form.notes(class="form-control", rows="3") }}
+            </div>
+
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="{{ url_for('clients.view', id=client.id) }}" class="btn btn-secondary me-md-2">Cancel</a>
+                {{ form.submit(class="btn btn-primary") }}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize date picker
+        const visitDate = document.getElementById('visit_date');
+        if (visitDate) {
+            new Datepicker(visitDate, {
+                format: 'yyyy-mm-dd',
+                autohide: true
+            });
+        }
+
+        // Calculate remaining amount
+        function calculateRemaining() {
+            const total = parseFloat(document.getElementById('totalAmount').value) || 0;
+            const advance = parseFloat(document.getElementById('advanceAmount').value) || 0;
+            const remaining = total - advance;
+            document.getElementById('remainingAmount').value = remaining.toFixed(2);
+        }
+
+        // Add event listeners
+        document.getElementById('totalAmount').addEventListener('input', calculateRemaining);
+        document.getElementById('advanceAmount').addEventListener('input', calculateRemaining);
+
+        // Calculate on page load
+        calculateRemaining();
+    });
+</script>
+{% endblock %}
