@@ -1,74 +1,1228 @@
-/* Custom styles */
-body {
-    background-color: #f8f9fa;
+/* ==========================================================================
+   MACULA // HAUTE OPTIQUE & RETINAL PRECISION SUITE
+   Standards-driven styling using MDN Baseline features + progressive enhancement:
+   - @view-transition (progressive enhancement; Limited availability per MDN)
+   - @property (typed animatable custom properties)
+   - oklch() & color-mix() & light-dark() adaptive color system
+   - :has() zero-JS relational states
+   - @container responsive telemetry & studio panels
+   - @starting-style progressive entry animations
+   ========================================================================== */
+
+@view-transition {
+    navigation: auto;
 }
 
-.navbar {
+@property --ring-progress {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 0%;
+}
+
+@property --axis-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 90deg;
+}
+
+@property --coat-sheen {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 135deg;
+}
+
+:root {
+    color-scheme: light dark;
+
+    /* Typography */
+    --font-display: 'Instrument Serif', 'Georgia', serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* Perceptual OKLCH Optical Palette via light-dark() */
+    --bg-canvas: light-dark(oklch(97.2% 0.008 82), oklch(13.5% 0.018 254));
+    --bg-surface: light-dark(oklch(99.6% 0.003 82), oklch(18.5% 0.02 254));
+    --bg-surface-elevated: light-dark(oklch(100% 0 0 / 0.88), oklch(22% 0.022 254 / 0.88));
+    --bg-subtle: light-dark(oklch(94.5% 0.011 82), oklch(23% 0.022 254));
+    --bg-glass: light-dark(oklch(99.6% 0.004 82 / 0.78), oklch(16% 0.02 254 / 0.8));
+
+    --ink-primary: light-dark(oklch(20% 0.022 252), oklch(94.5% 0.008 85));
+    --ink-secondary: light-dark(oklch(44% 0.02 250), oklch(73% 0.014 250));
+    --ink-muted: light-dark(oklch(58% 0.016 250), oklch(56% 0.016 250));
+
+    /* Optical Accents */
+    --iris-cobalt: light-dark(oklch(51% 0.17 254), oklch(68% 0.155 250));
+    --iris-emerald: light-dark(oklch(57% 0.14 174), oklch(72% 0.14 174));
+    --iris-violet: light-dark(oklch(55% 0.16 296), oklch(72% 0.15 296));
+    --iris-amber: light-dark(oklch(67% 0.155 70), oklch(77% 0.14 75));
+    --iris-crimson: light-dark(oklch(56% 0.19 24), oklch(68% 0.17 24));
+
+    /* Derived Mixes */
+    --border-hairline: color-mix(in oklch, var(--ink-primary) 10%, transparent);
+    --border-strong: color-mix(in oklch, var(--ink-primary) 18%, transparent);
+    --accent-soft: color-mix(in oklch, var(--iris-cobalt) 12%, transparent);
+    --emerald-soft: color-mix(in oklch, var(--iris-emerald) 14%, transparent);
+    --amber-soft: color-mix(in oklch, var(--iris-amber) 16%, transparent);
+    --crimson-soft: color-mix(in oklch, var(--iris-crimson) 14%, transparent);
+    --grid-dot: color-mix(in oklch, var(--ink-primary) 9%, transparent);
+
+    /* Shadows & Radii */
+    --radius-sm: 0.625rem;
+    --radius-md: 1rem;
+    --radius-lg: 1.375rem;
+    --radius-pill: 999px;
+    --shadow-atelier: light-dark(
+        0 1px 2px oklch(20% 0.02 250 / 0.04),
+        0 1px 2px oklch(0% 0 0 / 0.28)
+    ), light-dark(
+        0 14px 34px -12px oklch(22% 0.03 250 / 0.09),
+        0 18px 40px -14px oklch(0% 0 0 / 0.55)
+    );
+    --shadow-glow: 0 0 0 3px color-mix(in oklch, var(--iris-cobalt) 22%, transparent);
+
+    --ease-optical: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Override Bootstrap defaults subtly */
+    --bs-body-bg: var(--bg-canvas);
+    --bs-body-color: var(--ink-primary);
+    --bs-body-font-family: var(--font-sans);
+    --bs-primary: #2d5be3;
+}
+
+html[data-theme="light"] {
+    color-scheme: light;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+/* Smooth View Transition customizations */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 280ms;
+    animation-timing-function: var(--ease-optical);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none !important;
+    }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ==========================================================================
+   BASE CANVAS & OPTICAL CALIBRATION GRID
+   ========================================================================== */
+html, body {
+    min-height: 100%;
+}
+
+body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Subtle calibrated optometry grid & refractive atmospheric aura */
+.macula-backdrop {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background-image:
+        radial-gradient(circle at 12% 8%, color-mix(in oklch, var(--iris-cobalt) 9%, transparent) 0%, transparent 42%),
+        radial-gradient(circle at 88% 14%, color-mix(in oklch, var(--iris-emerald) 8%, transparent) 0%, transparent 38%),
+        radial-gradient(var(--grid-dot) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 28px 28px;
+}
+
+.font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+    font-weight: 400;
+}
+
+.font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   TOP ATELIER NAVIGATION
+   ========================================================================== */
+.macula-nav {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    background: var(--bg-glass);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    border-bottom: 1px solid var(--border-hairline);
+    view-transition-name: macula-header;
+}
+
+.macula-nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 4.25rem;
+}
+
+.macula-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: var(--ink-primary);
+}
+
+.macula-brand:hover {
+    color: var(--ink-primary);
+}
+
+.macula-reticle-mark {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    transition: transform 0.6s var(--ease-optical);
+}
+
+.macula-brand:hover .macula-reticle-mark {
+    transform: rotate(45deg) scale(1.04);
+}
+
+.macula-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+}
+
+.macula-brand-name {
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    letter-spacing: 0.01em;
+}
+
+.macula-brand-sub {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+}
+
+.macula-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: var(--bg-subtle);
+    padding: 0.28rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-hairline);
+}
+
+.macula-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.42rem 0.95rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    text-decoration: none;
+    transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.macula-nav-link:hover {
+    color: var(--ink-primary);
+    background: color-mix(in oklch, var(--bg-surface) 60%, transparent);
+}
+
+.macula-nav-link.is-active {
+    color: var(--ink-primary);
+    background: var(--bg-surface);
+    box-shadow: 0 1px 3px color-mix(in oklch, var(--ink-primary) 10%, transparent);
+}
+
+.macula-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.theme-switch-btn {
+    width: 2.35rem;
+    height: 2.35rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s var(--ease-optical), border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.theme-switch-btn:hover {
+    border-color: var(--iris-cobalt);
+    transform: translateY(-1px);
+}
+
+.user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.75rem 0.3rem 0.35rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    font-size: 0.82rem;
+    font-weight: 500;
+}
+
+.user-pill-avatar {
+    width: 1.65rem;
+    height: 1.65rem;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--iris-cobalt), var(--iris-emerald));
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+@media (max-width: 767.98px) {
+    .macula-nav-links {
+        display: none;
+    }
+    .macula-mobile-bar {
+        display: flex !important;
+    }
+}
+
+.macula-mobile-bar {
+    display: none;
+    gap: 0.4rem;
+    padding: 0.5rem 0 0.75rem;
+    overflow-x: auto;
+}
+
+/* ==========================================================================
+   MAIN SHELL, CARDS, TYPOGRAPHY & BUTTONS
+   ========================================================================== */
+.macula-main {
+    flex: 1 0 auto;
+    padding-block: 2rem 3.5rem;
+}
+
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
     margin-bottom: 2rem;
 }
 
+.page-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--iris-cobalt);
+    margin-bottom: 0.35rem;
+}
+
+.page-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.2vw, 2.85rem);
+    line-height: 1.05;
+    margin: 0;
+    color: var(--ink-primary);
+}
+
+.page-subtitle {
+    margin: 0.4rem 0 0;
+    color: var(--ink-secondary);
+    font-size: 0.95rem;
+}
+
+.atelier-card {
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-atelier);
+    backdrop-filter: blur(12px);
+    overflow: hidden;
+    transition: border-color 0.25s ease, transform 0.25s var(--ease-optical), box-shadow 0.25s ease;
+}
+
+.atelier-card-header {
+    padding: 1.15rem 1.4rem;
+    border-bottom: 1px solid var(--border-hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    background: color-mix(in oklch, var(--bg-subtle) 45%, transparent);
+}
+
+.atelier-card-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.atelier-card-body {
+    padding: 1.4rem;
+}
+
+/* Override Bootstrap .card and .modal cleanly */
 .card {
-    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-    margin-bottom: 1.5rem;
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-atelier);
+    color: var(--ink-primary);
 }
 
 .card-header {
+    background: color-mix(in oklch, var(--bg-subtle) 45%, transparent);
+    border-bottom: 1px solid var(--border-hairline);
+    padding: 1.1rem 1.4rem;
     font-weight: 600;
 }
 
-.table th {
-    border-top: none;
+.modal-content {
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 28px 70px -16px oklch(10% 0.02 250 / 0.45);
+}
+
+.modal-header, .modal-footer {
+    background: color-mix(in oklch, var(--bg-subtle) 45%, transparent);
+    border-color: var(--border-hairline);
+}
+
+.modal.show .modal-dialog {
+    transition: transform 0.3s var(--ease-optical), opacity 0.25s ease;
+    @starting-style {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+    }
+}
+
+/* Bespoke Buttons */
+.btn-atelier {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.62rem 1.2rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.88rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.2s var(--ease-optical), box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-atelier:hover {
+    transform: translateY(-1px);
+}
+
+.btn-atelier-primary {
+    background: linear-gradient(135deg, var(--iris-cobalt), color-mix(in oklch, var(--iris-cobalt) 78%, var(--iris-violet)));
+    color: #fff;
+    box-shadow: 0 8px 20px -6px color-mix(in oklch, var(--iris-cobalt) 55%, transparent);
+}
+
+.btn-atelier-primary:hover {
+    color: #fff;
+    box-shadow: 0 12px 24px -6px color-mix(in oklch, var(--iris-cobalt) 70%, transparent);
+}
+
+.btn-atelier-ghost {
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    border-color: var(--border-strong);
+}
+
+.btn-atelier-ghost:hover {
+    color: var(--ink-primary);
+    border-color: var(--iris-cobalt);
+    background: var(--accent-soft);
+}
+
+.btn-atelier-soft {
+    background: var(--accent-soft);
+    color: var(--iris-cobalt);
+    border-color: color-mix(in oklch, var(--iris-cobalt) 25%, transparent);
+}
+
+.btn-atelier-soft:hover {
+    color: var(--iris-cobalt);
+    background: color-mix(in oklch, var(--iris-cobalt) 20%, transparent);
+}
+
+.btn-atelier-danger {
+    background: var(--crimson-soft);
+    color: var(--iris-crimson);
+    border-color: color-mix(in oklch, var(--iris-crimson) 25%, transparent);
+}
+
+.btn-atelier-danger:hover {
+    color: #fff;
+    background: var(--iris-crimson);
+}
+
+/* ==========================================================================
+   FLASH ALERTS WITH @starting-style
+   ========================================================================== */
+.macula-alerts {
+    display: grid;
+    gap: 0.65rem;
+    margin-bottom: 1.5rem;
+}
+
+.macula-alert {
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-hairline);
+    border-left: 4px solid var(--iris-cobalt);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    box-shadow: var(--shadow-atelier);
+    padding: 0.85rem 2.75rem 0.85rem 1.1rem;
+    transition: opacity 0.25s ease, transform 0.25s var(--ease-optical);
+    @starting-style {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+}
+
+.macula-alert.alert-success {
+    border-left-color: var(--iris-emerald);
+}
+
+.macula-alert.alert-danger {
+    border-left-color: var(--iris-crimson);
+}
+
+.macula-alert.alert-warning {
+    border-left-color: var(--iris-amber);
+}
+
+/* ==========================================================================
+   DASHBOARD BENTO TELEMETRY (WITH @container QUERIES)
+   ========================================================================== */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.75rem;
+}
+
+@media (max-width: 991.98px) {
+    .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.kpi-card {
+    container-type: inline-size;
+    position: relative;
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    padding: 1.35rem 1.4rem;
+    box-shadow: var(--shadow-atelier);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    transition: transform 0.25s var(--ease-optical), border-color 0.25s ease;
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklch, var(--kpi-accent, var(--iris-cobalt)) 45%, transparent);
+}
+
+.kpi-card::after {
+    content: "";
+    position: absolute;
+    width: 140px;
+    height: 140px;
+    right: -40px;
+    top: -45px;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in oklch, var(--kpi-accent, var(--iris-cobalt)) 18%, transparent), transparent 70%);
+    pointer-events: none;
+}
+
+.kpi-card--cobalt { --kpi-accent: var(--iris-cobalt); }
+.kpi-card--emerald { --kpi-accent: var(--iris-emerald); }
+.kpi-card--amber { --kpi-accent: var(--iris-amber); }
+
+.kpi-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.kpi-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 0.35rem;
+}
+
+.kpi-value {
+    font-family: var(--font-display);
+    font-size: 2.75rem;
+    line-height: 1;
+    color: var(--ink-primary);
+}
+
+.kpi-icon-ring {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in oklch, var(--kpi-accent) 14%, transparent);
+    color: var(--kpi-accent);
+    border: 1px solid color-mix(in oklch, var(--kpi-accent) 28%, transparent);
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.kpi-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 0.85rem;
+    border-top: 1px dashed var(--border-hairline);
+    font-size: 0.82rem;
+}
+
+.kpi-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--kpi-accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.kpi-link:hover {
+    text-decoration: underline;
+}
+
+@container (max-width: 260px) {
+    .kpi-value {
+        font-size: 2.1rem;
+    }
+    .kpi-top {
+        flex-direction: column-reverse;
+    }
+}
+
+/* ==========================================================================
+   OPTICAL DATA TABLES & RX BADGES
+   ========================================================================== */
+.atelier-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+}
+
+.atelier-table thead th {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+    padding: 0.85rem 1.15rem;
+    border-bottom: 1px solid var(--border-hairline);
+    background: color-mix(in oklch, var(--bg-subtle) 50%, transparent);
+    white-space: nowrap;
+}
+
+.atelier-table tbody td {
+    padding: 0.95rem 1.15rem;
+    border-bottom: 1px solid var(--border-hairline);
+    vertical-align: middle;
+    color: var(--ink-primary);
+}
+
+.atelier-table tbody tr {
+    transition: background-color 0.18s ease;
+}
+
+.atelier-table tbody tr:hover {
+    background: color-mix(in oklch, var(--iris-cobalt) 4%, transparent);
+}
+
+.atelier-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.rx-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.28rem 0.65rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-primary);
+}
+
+.rx-pill-tag {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.3rem;
+    background: var(--accent-soft);
+    color: var(--iris-cobalt);
+}
+
+.rx-pill-tag--os {
+    background: var(--emerald-soft);
+    color: var(--iris-emerald);
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.28rem 0.7rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+.status-pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.status-pill--paid {
+    background: var(--emerald-soft);
+    color: var(--iris-emerald);
+}
+
+.status-pill--pending {
+    background: var(--amber-soft);
+    color: var(--iris-amber);
+}
+
+.status-pill--neutral {
+    background: var(--bg-subtle);
+    color: var(--ink-secondary);
+}
+
+/* ==========================================================================
+   CLIENTS DIRECTORY & FILTER TOOLBAR
+   ========================================================================== */
+.directory-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.search-optical {
+    position: relative;
+    flex: 1 1 280px;
+    max-width: 420px;
+}
+
+.search-optical input {
+    width: 100%;
+    padding: 0.65rem 3.1rem 0.65rem 2.5rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 0.9rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-optical input:focus {
+    outline: none;
+    border-color: var(--iris-cobalt);
+    box-shadow: var(--shadow-glow);
+}
+
+.search-optical-icon {
+    position: absolute;
+    left: 0.95rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-muted);
+    pointer-events: none;
+}
+
+.search-kbd {
+    position: absolute;
+    right: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    padding: 0.1rem 0.42rem;
+    border-radius: 0.35rem;
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-muted);
+    background: var(--bg-subtle);
+}
+
+.filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.filter-chip {
+    padding: 0.42rem 0.88rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    color: var(--ink-secondary);
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filter-chip:hover {
+    color: var(--ink-primary);
+    border-color: var(--border-strong);
+}
+
+.filter-chip.is-active {
+    background: var(--iris-cobalt);
+    color: #fff;
+    border-color: var(--iris-cobalt);
+}
+
+.client-monogram {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    background: linear-gradient(135deg, var(--accent-soft), var(--emerald-soft));
+    color: var(--iris-cobalt);
+    border: 1px solid color-mix(in oklch, var(--iris-cobalt) 22%, transparent);
+    flex-shrink: 0;
+}
+
+/* ==========================================================================
+   FORMS & :has() RELATIONAL STYLING
+   ========================================================================== */
+.form-control, .form-select {
+    background-color: var(--bg-surface);
+    color: var(--ink-primary);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.85rem;
+    font-size: 0.92rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
 .form-control:focus, .form-select:focus {
-    border-color: #86b7fe;
-    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    background-color: var(--bg-surface);
+    color: var(--ink-primary);
+    border-color: var(--iris-cobalt);
+    box-shadow: var(--shadow-glow);
 }
 
-/* Custom badge styles */
-.badge {
-    font-weight: 500;
-    padding: 0.35em 0.65em;
+.form-control[readonly] {
+    background-color: var(--bg-subtle);
+    color: var(--ink-secondary);
 }
 
-/* Custom button styles */
-.btn-sm {
-    padding: 0.25rem 0.5rem;
-    font-size: 0.75rem;
-}
-
-/* Custom form styles */
 .form-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+    margin-bottom: 0.35rem;
+}
+
+.input-group-text {
+    background: var(--bg-subtle);
+    color: var(--ink-secondary);
+    border-color: var(--border-strong);
+    font-family: var(--font-mono);
+}
+
+/* Eye Panels react automatically when any field inside receives focus via :has() */
+.eye-panel {
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface-elevated);
+    box-shadow: var(--shadow-atelier);
+    overflow: hidden;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.eye-panel:has(:focus-visible),
+.eye-panel:has(:focus) {
+    border-color: var(--eye-accent, var(--iris-cobalt));
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--eye-accent, var(--iris-cobalt)) 16%, transparent), var(--shadow-atelier);
+}
+
+.eye-panel--od { --eye-accent: var(--iris-cobalt); }
+.eye-panel--os { --eye-accent: var(--iris-emerald); }
+
+.eye-panel-head {
+    padding: 0.95rem 1.25rem;
+    border-bottom: 1px solid var(--border-hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: color-mix(in oklch, var(--eye-accent) 8%, var(--bg-surface));
+}
+
+.eye-badge {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--radius-pill);
+    background: color-mix(in oklch, var(--eye-accent) 16%, transparent);
+    color: var(--eye-accent);
+}
+
+/* Interactive Treatment Coating Tiles powered by CSS :has() */
+.treatments-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 0.75rem;
+}
+
+.treatment-tile {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.8rem 0.95rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.22s ease, background-color 0.22s ease, transform 0.2s var(--ease-optical), box-shadow 0.22s ease;
+}
+
+.treatment-tile:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+}
+
+.treatment-tile .form-check-input {
+    margin: 0;
+    flex-shrink: 0;
+    width: 1.1rem;
+    height: 1.1rem;
+    cursor: pointer;
+    accent-color: var(--iris-cobalt);
+}
+
+.treatment-tile label {
+    cursor: pointer;
+    font-size: 0.88rem;
     font-weight: 500;
-    margin-bottom: 0.25rem;
+    color: var(--ink-primary);
+    flex: 1;
 }
 
-/* Custom alert styles */
-.alert {
+.treatment-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    flex-shrink: 0;
+}
+
+.treatment-tile:has(input:checked) {
+    border-color: var(--iris-cobalt);
+    background: linear-gradient(135deg, color-mix(in oklch, var(--iris-cobalt) 11%, var(--bg-surface)), color-mix(in oklch, var(--iris-emerald) 8%, var(--bg-surface)));
+    box-shadow: 0 6px 18px -8px color-mix(in oklch, var(--iris-cobalt) 45%, transparent);
+}
+
+.treatment-tile:has(input:checked) label,
+.treatment-tile:has(input:checked) .treatment-label {
+    color: var(--iris-cobalt);
+    font-weight: 600;
+}
+
+/* ==========================================================================
+   PHOROPTER / OPTICAL PROTRACTOR VISUALIZER STUDIO
+   ========================================================================== */
+.phoropter-studio {
+    container-type: inline-size;
+    background: linear-gradient(155deg, color-mix(in oklch, var(--iris-cobalt) 6%, var(--bg-surface)), color-mix(in oklch, var(--iris-emerald) 5%, var(--bg-surface)));
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-atelier);
+}
+
+.phoropter-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    align-items: center;
+}
+
+@container (max-width: 640px) {
+    .phoropter-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.lens-dial-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.1rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+}
+
+.lens-protractor-svg {
+    width: min(230px, 100%);
+    height: auto;
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+}
+
+.lens-axis-needle {
+    transition: transform 0.25s var(--ease-optical);
+    transform-origin: 110px 110px;
+}
+
+.lens-glass-disc {
+    transition: fill 0.35s ease, opacity 0.35s ease;
+}
+
+.rx-live-readout {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--ink-secondary);
+}
+
+/* ==========================================================================
+   AUTH SPLIT ARCHITECTURAL CANVAS (LOGIN / REGISTER)
+   ========================================================================== */
+.auth-split {
+    display: grid;
+    grid-template-columns: 1.08fr 1fr;
+    min-height: calc(100vh - 9.5rem);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-atelier);
+}
+
+@media (max-width: 991.98px) {
+    .auth-split {
+        grid-template-columns: 1fr;
+    }
+    .auth-showcase {
+        min-height: 260px;
+    }
+}
+
+.auth-showcase {
+    position: relative;
+    padding: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    color: oklch(96% 0.008 85);
+    background:
+        radial-gradient(circle at calc(var(--mx, 50) * 1%) calc(var(--my, 40) * 1%), oklch(58% 0.16 254 / 0.34), transparent 52%),
+        radial-gradient(circle at 82% 85%, oklch(62% 0.14 175 / 0.28), transparent 48%),
+        oklch(16% 0.024 252);
+}
+
+.auth-lens-artwork {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-block: 1.5rem;
+}
+
+.auth-lens-orb {
+    width: min(260px, 70%);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    position: relative;
+    display: grid;
+    place-items: center;
+    background:
+        radial-gradient(circle at calc(var(--mx, 45) * 1%) calc(var(--my, 35) * 1%), oklch(92% 0.05 220 / 0.28), transparent 45%),
+        conic-gradient(from var(--coat-sheen), oklch(65% 0.16 254 / 0.28), oklch(70% 0.15 175 / 0.25), oklch(66% 0.16 298 / 0.26), oklch(65% 0.16 254 / 0.28));
+    border: 1px solid oklch(100% 0 0 / 0.2);
+    box-shadow:
+        inset 0 0 40px oklch(75% 0.14 250 / 0.18),
+        0 25px 60px -15px oklch(0% 0 0 / 0.6);
+    animation: coatRotate 14s linear infinite;
+}
+
+@keyframes coatRotate {
+    to { --coat-sheen: 495deg; }
+}
+
+.auth-form-pane {
+    padding: clamp(2rem, 4vw, 3.5rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: var(--bg-surface);
+}
+
+.auth-input-wrap {
+    position: relative;
+    transition: transform 0.2s ease;
+}
+
+.auth-input-wrap:has(input:focus) .form-label {
+    color: var(--iris-cobalt);
+}
+
+.password-toggle-btn {
+    position: absolute;
+    right: 0.65rem;
+    bottom: 0.45rem;
     border: none;
-    border-left: 4px solid;
+    background: transparent;
+    color: var(--ink-muted);
+    padding: 0.25rem 0.4rem;
+    border-radius: 0.4rem;
+    cursor: pointer;
 }
 
-/* Custom table styles */
-.table > :not(:last-child) > :last-child > * {
-    border-bottom-color: #dee2e6;
+.password-toggle-btn:hover {
+    color: var(--ink-primary);
 }
 
-/* Custom card styles */
-.card-header {
-    background-color: #f8f9fa;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+/* ==========================================================================
+   BILLING PROGRESS BAR (ANIMATABLE @property)
+   ========================================================================== */
+.billing-meter {
+    height: 7px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-subtle);
+    overflow: hidden;
 }
 
-/* Custom modal styles */
-.modal-header {
-    background-color: #f8f9fa;
-    border-bottom: 1px solid #dee2e6;
+.billing-meter-fill {
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(90deg, var(--iris-emerald), var(--iris-cobalt));
+    transition: width 0.5s var(--ease-optical);
 }
 
-/* Responsive adjustments */
-@media (max-width: 768px) {
-    .card {
-        margin-bottom: 1rem;
+/* ==========================================================================
+   FOOTER & PRINT PRESCRIPTION SHEET
+   ========================================================================== */
+.macula-footer {
+    border-top: 1px solid var(--border-hairline);
+    padding: 1.25rem 0;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    background: color-mix(in oklch, var(--bg-surface) 60%, transparent);
+}
+
+@media print {
+    .macula-nav, .macula-footer, .macula-backdrop, .no-print, .btn, .btn-atelier, form[action*="delete"] {
+        display: none !important;
+    }
+    body {
+        background: #fff !important;
+        color: #000 !important;
+    }
+    body.modal-open .macula-main .container > :not(.modal.show) {
+        display: none !important;
+    }
+    body.modal-open .modal.show {
+        position: static !important;
+        display: block !important;
+        opacity: 1 !important;
+    }
+    .modal-dialog {
+        max-width: 100% !important;
+        margin: 0 !important;
+    }
+    .modal-content, .atelier-card, .card {
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+        background: #fff !important;
+        color: #000 !important;
     }
 }

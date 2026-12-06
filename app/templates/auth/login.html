@@ -1,38 +1,93 @@
 {% extends "base.html" %}
 
-{% block title %}Login{% endblock %}
+{% block title %}Sign In{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="card-title mb-0">Sign In</h5>
+<div class="auth-split">
+    <section class="auth-showcase">
+        <div>
+            <div class="page-eyebrow text-white-50">
+                <i class="bi bi-bullseye"></i>
+                <span>Retinal Precision System</span>
             </div>
-            <div class="card-body">
-                <form method="POST">
-                    {{ form.hidden_tag() }}
-                    <div class="mb-3">
-                        {{ form.username.label(class="form-label") }}
-                        {{ form.username(class="form-control") }}
-                    </div>
-                    <div class="mb-3">
-                        {{ form.password.label(class="form-label") }}
-                        {{ form.password(class="form-control") }}
-                    </div>
-                    <div class="mb-3 form-check">
-                        {{ form.remember_me(class="form-check-input") }}
-                        {{ form.remember_me.label(class="form-check-label") }}
-                    </div>
-                    <div class="d-grid">
-                        {{ form.submit(class="btn btn-primary") }}
-                    </div>
-                </form>
-            </div>
-            <div class="card-footer text-center">
-                <p class="mb-0">Don't have an account? <a href="{{ url_for('auth.register') }}">Register here</a></p>
+            <h1 class="font-display display-4 mb-2 text-white">Clarity, measured to the degree.</h1>
+            <p class="text-white-50 mb-0" style="max-width: 34ch;">
+                Manage client dossiers, binocular prescriptions, lens coatings, and billing balances in one calm clinical workspace.
+            </p>
+        </div>
+
+        <div class="auth-lens-artwork" aria-hidden="true">
+            <div class="auth-lens-orb">
+                <svg viewBox="0 0 220 220" width="84%" height="84%" fill="none">
+                    <circle cx="110" cy="110" r="94" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+                    <circle cx="110" cy="110" r="70" stroke="rgba(255,255,255,0.25)" stroke-width="1" stroke-dasharray="4 5"/>
+                    <circle cx="110" cy="110" r="44" stroke="rgba(120,220,210,0.55)" stroke-width="1.4"/>
+                    <line x1="16" y1="110" x2="204" y2="110" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+                    <line x1="110" y1="16" x2="110" y2="204" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+                    <line x1="44" y1="44" x2="176" y2="176" stroke="rgba(140,185,255,0.45)" stroke-width="1.3" stroke-dasharray="6 4"/>
+                    <circle cx="110" cy="110" r="7" fill="#fff"/>
+                </svg>
             </div>
         </div>
-    </div>
+
+        <div class="d-flex flex-wrap justify-content-between gap-2 font-mono-num small text-white-50">
+            <span>OD / OS BINOCULAR LEDGER</span>
+            <span>AXIS 0° — 180°</span>
+        </div>
+    </section>
+
+    <section class="auth-form-pane">
+        <div style="max-width: 400px; width: 100%; margin-inline: auto;">
+            <div class="page-eyebrow">
+                <i class="bi bi-shield-lock"></i>
+                <span>Practitioner Access</span>
+            </div>
+            <h2 class="font-display display-6 mb-1">Welcome back</h2>
+            <p class="text-secondary small mb-4">Sign in to open your optical practice suite.</p>
+
+            <form method="POST" novalidate>
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3 auth-input-wrap">
+                    {{ form.username.label(class="form-label") }}
+                    {{ form.username(class="form-control", placeholder="Enter your username", autocomplete="username") }}
+                    {% if form.username.errors %}
+                        {% for error in form.username.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <div class="mb-3 auth-input-wrap">
+                    {{ form.password.label(class="form-label") }}
+                    {{ form.password(class="form-control pe-5", id="loginPassword", placeholder="••••••••", autocomplete="current-password") }}
+                    <button type="button" class="password-toggle-btn" data-toggle-password="loginPassword" aria-label="Toggle password visibility">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                    {% if form.password.errors %}
+                        {% for error in form.password.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <div class="form-check">
+                        {{ form.remember_me(class="form-check-input") }}
+                        {{ form.remember_me.label(class="form-check-label small") }}
+                    </div>
+                </div>
+
+                <div class="d-grid mb-4">
+                    {{ form.submit(class="btn-atelier btn-atelier-primary w-100 py-2") }}
+                </div>
+            </form>
+
+            <p class="text-center text-secondary small mb-0">
+                New practitioner?
+                <a href="{{ url_for('auth.register') }}" class="fw-semibold text-decoration-none">Create an account</a>
+            </p>
+        </div>
+    </section>
 </div>
 {% endblock %}

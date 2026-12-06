@@ -1,197 +1,268 @@
 {% extends "base.html" %}
 
-{% block title %}Add Measurement - {{ client.first_name }} {{ client.last_name }}{% endblock %}
+{% block title %}Add Measurement · {{ client.first_name }} {{ client.last_name }}{% endblock %}
 
 {% block content %}
-<div class="card">
-    <div class="card-header">
-        <h5 class="card-title mb-0">Add Measurement - {{ client.first_name }} {{ client.last_name }}</h5>
+<div class="page-header">
+    <div>
+        <div class="page-eyebrow">
+            <i class="bi bi-bullseye"></i>
+            <span>Refraction &amp; Prescription Studio</span>
+        </div>
+        <h1 class="page-title">{{ client.first_name }} {{ client.last_name }}</h1>
+        <p class="page-subtitle">Click or drag either protractor dial to set cylinder axis, or enter diopter values directly.</p>
     </div>
-    <div class="card-body">
-        <form method="POST" id="measurementForm">
-            {{ form.hidden_tag() }}
-            
-            <div class="row mb-4">
+    <a href="{{ url_for('clients.view', id=client.id) }}" class="btn-atelier btn-atelier-ghost">
+        <i class="bi bi-arrow-left"></i>
+        <span>Back to Dossier</span>
+    </a>
+</div>
+
+<section class="phoropter-studio" aria-label="Interactive binocular protractor visualizer">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="d-flex align-items-center gap-2">
+            <span class="eye-badge" style="--eye-accent: var(--iris-cobalt);">LIVE PHOROPTER DIAL</span>
+            <span class="small text-secondary">Interactive 0°–180° TABO Protractor</span>
+        </div>
+        <span id="activeCoatingsBadge" class="rx-pill">Clear optical lens</span>
+    </div>
+
+    <!-- Shared SVG coating lens gradients -->
+    <svg width="0" height="0" style="position: absolute;" aria-hidden="true">
+        <defs>
+            <radialGradient id="lensGradientDefault" cx="35%" cy="30%" r="75%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.14"/>
+            </radialGradient>
+            <radialGradient id="lensGradientBlueLight" cx="35%" cy="30%" r="75%">
+                <stop offset="0%" stop-color="#fde68a" stop-opacity="0.32"/>
+                <stop offset="60%" stop-color="#60a5fa" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.3"/>
+            </radialGradient>
+            <radialGradient id="lensGradientAR" cx="35%" cy="30%" r="75%">
+                <stop offset="0%" stop-color="#6ee7b7" stop-opacity="0.35"/>
+                <stop offset="65%" stop-color="#a78bfa" stop-opacity="0.24"/>
+                <stop offset="100%" stop-color="#10b981" stop-opacity="0.2"/>
+            </radialGradient>
+            <radialGradient id="lensGradientTransitions" cx="50%" cy="40%" r="75%">
+                <stop offset="0%" stop-color="#475569" stop-opacity="0.32"/>
+                <stop offset="100%" stop-color="#0f172a" stop-opacity="0.58"/>
+            </radialGradient>
+            <linearGradient id="lensGradientPolarized" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.35"/>
+                <stop offset="50%" stop-color="#0f766e" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#1e293b" stop-opacity="0.48"/>
+            </linearGradient>
+            <linearGradient id="lensGradientMirrored" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.68"/>
+                <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.42"/>
+                <stop offset="100%" stop-color="#818cf8" stop-opacity="0.52"/>
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <div class="phoropter-grid">
+        <!-- OD Protractor -->
+        <div class="lens-dial-box">
+            <div class="d-flex w-100 justify-content-between align-items-center">
+                <span class="eye-badge" style="--eye-accent: var(--iris-cobalt);">OD · RIGHT EYE</span>
+                <span id="rightAxisReadout" class="font-mono-num fw-bold">90°</span>
+            </div>
+            <svg id="rightProtractorSvg" class="lens-protractor-svg" viewBox="0 0 220 220" role="slider" aria-label="Right eye axis dial">
+                <circle class="lens-glass-disc" cx="110" cy="110" r="82" fill="url(#lensGradientDefault)" stroke="var(--iris-cobalt)" stroke-opacity="0.35" stroke-width="1.5"/>
+                <circle cx="110" cy="110" r="62" fill="none" stroke="var(--border-hairline)" stroke-dasharray="3 4"/>
+                <line x1="22" y1="110" x2="198" y2="110" stroke="var(--border-strong)" stroke-width="1"/>
+                <line x1="110" y1="22" x2="110" y2="198" stroke="var(--border-strong)" stroke-width="1"/>
+                <text x="198" y="106" font-size="9" fill="var(--ink-muted)" text-anchor="end">0°</text>
+                <text x="110" y="18" font-size="9" fill="var(--ink-muted)" text-anchor="middle">90°</text>
+                <text x="22" y="106" font-size="9" fill="var(--ink-muted)" text-anchor="start">180°</text>
+                <g id="rightAxisNeedle" class="lens-axis-needle">
+                    <line x1="30" y1="110" x2="190" y2="110" stroke="var(--iris-cobalt)" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="186" cy="110" r="4.5" fill="var(--iris-cobalt)"/>
+                    <circle cx="110" cy="110" r="5" fill="var(--bg-surface)" stroke="var(--iris-cobalt)" stroke-width="2.5"/>
+                </g>
+            </svg>
+            <div id="rightRxSummary" class="rx-live-readout">SPH 0.00 · CYL 0.00 × 90°</div>
+        </div>
+
+        <!-- OS Protractor -->
+        <div class="lens-dial-box">
+            <div class="d-flex w-100 justify-content-between align-items-center">
+                <span class="eye-badge" style="--eye-accent: var(--iris-emerald);">OS · LEFT EYE</span>
+                <span id="leftAxisReadout" class="font-mono-num fw-bold">90°</span>
+            </div>
+            <svg id="leftProtractorSvg" class="lens-protractor-svg" viewBox="0 0 220 220" role="slider" aria-label="Left eye axis dial">
+                <circle class="lens-glass-disc" cx="110" cy="110" r="82" fill="url(#lensGradientDefault)" stroke="var(--iris-emerald)" stroke-opacity="0.35" stroke-width="1.5"/>
+                <circle cx="110" cy="110" r="62" fill="none" stroke="var(--border-hairline)" stroke-dasharray="3 4"/>
+                <line x1="22" y1="110" x2="198" y2="110" stroke="var(--border-strong)" stroke-width="1"/>
+                <line x1="110" y1="22" x2="110" y2="198" stroke="var(--border-strong)" stroke-width="1"/>
+                <text x="198" y="106" font-size="9" fill="var(--ink-muted)" text-anchor="end">0°</text>
+                <text x="110" y="18" font-size="9" fill="var(--ink-muted)" text-anchor="middle">90°</text>
+                <text x="22" y="106" font-size="9" fill="var(--ink-muted)" text-anchor="start">180°</text>
+                <g id="leftAxisNeedle" class="lens-axis-needle">
+                    <line x1="30" y1="110" x2="190" y2="110" stroke="var(--iris-emerald)" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="186" cy="110" r="4.5" fill="var(--iris-emerald)"/>
+                    <circle cx="110" cy="110" r="5" fill="var(--bg-surface)" stroke="var(--iris-emerald)" stroke-width="2.5"/>
+                </g>
+            </svg>
+            <div id="leftRxSummary" class="rx-live-readout">SPH 0.00 · CYL 0.00 × 90°</div>
+        </div>
+    </div>
+</section>
+
+<form method="POST" id="measurementForm" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="atelier-card mb-4">
+        <div class="atelier-card-body">
+            <div class="row g-3 align-items-end">
                 <div class="col-md-4">
-                    <div class="form-group">
-                        {{ form.visit_date.label(class="form-label") }}
-                        {{ form.visit_date(class="form-control") }}
-                    </div>
+                    {{ form.visit_date.label(class="form-label") }}
+                    {{ form.visit_date(class="form-control", type="date") }}
+                    {% for error in form.visit_date.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                <div class="col-md-8 text-md-end small text-secondary">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Standard clinical diopter step: <span class="font-mono-num">0.25 D</span> · Axis range: <span class="font-mono-num">0° – 180°</span>
                 </div>
             </div>
+        </div>
+    </div>
 
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="card mb-4">
-                        <div class="card-header bg-primary text-white">
-                            <h6 class="mb-0">Right Eye</h6>
-                        </div>
-                        <div class="card-body">
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    {{ form.right_eye_sph.label(class="form-label") }}
-                                    {{ form.right_eye_sph(class="form-control") }}
-                                </div>
-                                <div class="col-md-6">
-                                    {{ form.right_eye_cyl.label(class="form-label") }}
-                                    {{ form.right_eye_cyl(class="form-control") }}
-                                </div>
-                                <div class="col-md-6">
-                                    {{ form.right_eye_axis.label(class="form-label") }}
-                                    {{ form.right_eye_axis(class="form-control") }}
-                                </div>
-                                <div class="col-md-6">
-                                    {{ form.right_eye_add.label(class="form-label") }}
-                                    {{ form.right_eye_add(class="form-control") }}
-                                </div>
-                                <div class="col-md-6">
-                                    {{ form.right_eye_ep.label(class="form-label") }}
-                                    {{ form.right_eye_ep(class="form-control") }}
-                                </div>
-                                <div class="col-md-6">
-                                    {{ form.right_eye_hp.label(class="form-label") }}
-                                    {{ form.right_eye_hp(class="form-control") }}
-                                </div>
-                                <div class="col-md-6">
-                                    {{ form.right_eye_prism.label(class="form-label") }}
-                                    {{ form.right_eye_prism(class="form-control") }}
-                                </div>
-                                <div class="col-md-6">
-                                    {{ form.right_eye_prism_axis.label(class="form-label") }}
-                                    {{ form.right_eye_prism_axis(class="form-control") }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+{% macro render_metric_field(field) %}
+<div class="col-6">
+    {{ field.label(class="form-label") }}
+    {{ field(**kwargs) }}
+    {% for error in field.errors %}
+        <div class="invalid-feedback d-block">{{ error }}</div>
+    {% endfor %}
+</div>
+{% endmacro %}
 
-                <div class="col-md-6">
-                    <div class="card mb-4">
-                        <div class="card-header bg-primary text-white">
-                            <h6 class="mb-0">Left Eye</h6>
-                        </div>
-                        <div class="card-body">
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    {{ form.left_eye_sph.label(class="form-label") }}
-                                    {{ form.left_eye_sph(class="form-control") }}
-                                </div>
-                                <div class="col-md-6">
-                                    {{ form.left_eye_cyl.label(class="form-label") }}
-                                    {{ form.left_eye_cyl(class="form-control") }}
-                                </div>
-                                <div class="col-md-6">
-                                    {{ form.left_eye_axis.label(class="form-label") }}
-                                    {{ form.left_eye_axis(class="form-control") }}
-                                </div>
-                                <div class="col-md-6">
-                                    {{ form.left_eye_add.label(class="form-label") }}
-                                    {{ form.left_eye_add(class="form-control") }}
-                                </div>
-                                <div class="col-md-6">
-                                    {{ form.left_eye_ep.label(class="form-label") }}
-                                    {{ form.left_eye_ep(class="form-control") }}
-                                </div>
-                                <div class="col-md-6">
-                                    {{ form.left_eye_hp.label(class="form-label") }}
-                                    {{ form.left_eye_hp(class="form-control") }}
-                                </div>
-                                <div class="col-md-6">
-                                    {{ form.left_eye_prism.label(class="form-label") }}
-                                    {{ form.left_eye_prism(class="form-control") }}
-                                </div>
-                                <div class="col-md-6">
-                                    {{ form.left_eye_prism_axis.label(class="form-label") }}
-                                    {{ form.left_eye_prism_axis(class="form-control") }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+{% macro render_eye_refraction_panel(title, badge, panel_class, sph, cyl, axis, add, ep, hp, prism, prism_axis) %}
+<div class="col-lg-6">
+    <section class="eye-panel {{ panel_class }} h-100">
+        <div class="eye-panel-head">
+            <span class="fw-semibold">{{ title }}</span>
+            <span class="eye-badge">{{ badge }}</span>
+        </div>
+        <div class="p-4">
+            <div class="row g-3">
+                {{ render_metric_field(sph, class="form-control font-mono-num", step="0.25", placeholder="-1.25") }}
+                {{ render_metric_field(cyl, class="form-control font-mono-num", step="0.25", placeholder="-0.50") }}
+                {{ render_metric_field(axis, class="form-control font-mono-num", min="0", max="180", placeholder="90") }}
+                {{ render_metric_field(add, class="form-control font-mono-num", step="0.25", placeholder="+1.50") }}
+                {{ render_metric_field(ep, class="form-control font-mono-num", step="0.5", placeholder="31.5") }}
+                {{ render_metric_field(hp, class="form-control font-mono-num", step="0.5", placeholder="18.0") }}
+                {{ render_metric_field(prism, class="form-control font-mono-num", step="0.25") }}
+                {{ render_metric_field(prism_axis, class="form-control font-mono-num", min="0", max="360") }}
             </div>
+        </div>
+    </section>
+</div>
+{% endmacro %}
 
-            <div class="card mb-4">
-                <div class="card-header bg-primary text-white">
-                    <h6 class="mb-0">Treatments</h6>
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        {% for treatment in form.treatments %}
-                        <div class="col-md-3 mb-2">
-                            <div class="form-check">
-                                {{ treatment(class="form-check-input") }}
-                                {{ treatment.label(class="form-check-label") }}
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
+    <div class="row g-4 mb-4">
+        {{ render_eye_refraction_panel('Right Eye Refraction', 'OD', 'eye-panel--od', form.right_eye_sph, form.right_eye_cyl, form.right_eye_axis, form.right_eye_add, form.right_eye_ep, form.right_eye_hp, form.right_eye_prism, form.right_eye_prism_axis) }}
+        {{ render_eye_refraction_panel('Left Eye Refraction', 'OS', 'eye-panel--os', form.left_eye_sph, form.left_eye_cyl, form.left_eye_axis, form.left_eye_add, form.left_eye_ep, form.left_eye_hp, form.left_eye_prism, form.left_eye_prism_axis) }}
+    </div>
+
+    {% set swatches = {
+        'white': 'linear-gradient(135deg, #ffffff, #e2e8f0)',
+        'anti_blue_light': 'linear-gradient(135deg, #93c5fd, #fde68a)',
+        'anti_reflexion': 'linear-gradient(135deg, #34d399, #a78bfa)',
+        'mirrored': 'linear-gradient(135deg, #e2e8f0, #38bdf8)',
+        'transitions': 'linear-gradient(135deg, #cbd5e1, #1e293b)',
+        'uni_color': 'linear-gradient(135deg, #78716c, #44403c)',
+        'degraded': 'linear-gradient(180deg, #475569, #e2e8f0)',
+        'polarized': 'linear-gradient(135deg, #0284c7, #0f766e)'
+    } %}
+
+    <section class="atelier-card mb-4">
+        <div class="atelier-card-header">
+            <h2 class="atelier-card-title">
+                <i class="bi bi-layers text-primary"></i>
+                <span>Optical Lens Treatments</span>
+            </h2>
+            <span class="small text-secondary">Select one or more coatings</span>
+        </div>
+        <div class="atelier-card-body">
+            <div class="treatments-grid">
+                {% for treatment in form.treatments %}
+                <label class="treatment-tile" for="{{ treatment.id }}">
+                    {{ treatment(class="form-check-input") }}
+                    <span class="treatment-swatch" style="background: {{ swatches.get(treatment.data, '#cbd5e1') }};"></span>
+                    <span class="treatment-label small fw-medium">{{ treatment.label.text }}</span>
+                </label>
+                {% endfor %}
             </div>
+            {% for error in form.treatments.errors %}
+                <div class="invalid-feedback d-block mt-2">{{ error }}</div>
+            {% endfor %}
+        </div>
+    </section>
 
-            <div class="row mb-4">
+    <section class="atelier-card mb-4">
+        <div class="atelier-card-header">
+            <h2 class="atelier-card-title">
+                <i class="bi bi-cash-stack text-success"></i>
+                <span>Billing &amp; Clinical Notes</span>
+            </h2>
+            <span id="billingProgressLabel" class="rx-pill">0% collected</span>
+        </div>
+        <div class="atelier-card-body">
+            <div class="row g-3 mb-3">
                 <div class="col-md-4">
                     {{ form.total_amount.label(class="form-label") }}
                     <div class="input-group">
-                        <span class="input-group-text">$</span>
-                        {{ form.total_amount(class="form-control", id="totalAmount") }}
+                        <span class="input-group-text">{{ config.CURRENCY_SYMBOL }}</span>
+                        {{ form.total_amount(class="form-control font-mono-num", id="totalAmount", step="0.01", placeholder="0.00") }}
                     </div>
+                    {% for error in form.total_amount.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
                 </div>
                 <div class="col-md-4">
                     {{ form.advance_amount.label(class="form-label") }}
                     <div class="input-group">
-                        <span class="input-group-text">$</span>
-                        {{ form.advance_amount(class="form-control", id="advanceAmount") }}
+                        <span class="input-group-text">{{ config.CURRENCY_SYMBOL }}</span>
+                        {{ form.advance_amount(class="form-control font-mono-num", id="advanceAmount", step="0.01", placeholder="0.00") }}
                     </div>
+                    {% for error in form.advance_amount.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
                 </div>
                 <div class="col-md-4">
                     {{ form.remaining_amount.label(class="form-label") }}
                     <div class="input-group">
-                        <span class="input-group-text">$</span>
-                        {{ form.remaining_amount(class="form-control", id="remainingAmount", readonly=true) }}
+                        <span class="input-group-text">{{ config.CURRENCY_SYMBOL }}</span>
+                        {{ form.remaining_amount(class="form-control font-mono-num", id="remainingAmount", readonly=true) }}
                     </div>
+                    {% for error in form.remaining_amount.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
                 </div>
             </div>
 
-            <div class="mb-3">
+            <div class="billing-meter mb-4">
+                <div id="billingProgressFill" class="billing-meter-fill" style="width: 0%;"></div>
+            </div>
+
+            <div class="mb-4">
                 {{ form.notes.label(class="form-label") }}
-                {{ form.notes(class="form-control", rows="3") }}
+                {{ form.notes(class="form-control", rows="3", placeholder="Frame model, PD notes, adaptation instructions…") }}
+                {% for error in form.notes.errors %}
+                    <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
             </div>
 
-            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                <a href="{{ url_for('clients.view', id=client.id) }}" class="btn btn-secondary me-md-2">Cancel</a>
-                {{ form.submit(class="btn btn-primary") }}
+            <div class="d-flex flex-wrap justify-content-end gap-2 pt-3 border-top" style="border-color: var(--border-hairline) !important;">
+                <a href="{{ url_for('clients.view', id=client.id) }}" class="btn-atelier btn-atelier-ghost">Cancel</a>
+                {{ form.submit(class="btn-atelier btn-atelier-primary") }}
             </div>
-        </form>
-    </div>
-</div>
-{% endblock %}
-
-{% block scripts %}
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Initialize date picker
-        const visitDate = document.getElementById('visit_date');
-        if (visitDate) {
-            new Datepicker(visitDate, {
-                format: 'yyyy-mm-dd',
-                autohide: true
-            });
-        }
-
-        // Calculate remaining amount
-        function calculateRemaining() {
-            const total = parseFloat(document.getElementById('totalAmount').value) || 0;
-            const advance = parseFloat(document.getElementById('advanceAmount').value) || 0;
-            const remaining = total - advance;
-            document.getElementById('remainingAmount').value = remaining.toFixed(2);
-        }
-
-        // Add event listeners
-        document.getElementById('totalAmount').addEventListener('input', calculateRemaining);
-        document.getElementById('advanceAmount').addEventListener('input', calculateRemaining);
-
-        // Calculate on page load
-        calculateRemaining();
-    });
-</script>
+        </div>
+    </section>
+</form>
 {% endblock %}

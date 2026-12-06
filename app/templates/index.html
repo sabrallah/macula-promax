@@ -3,127 +3,192 @@
 {% block title %}Dashboard{% endblock %}
 
 {% block content %}
-<div class="row">
-    <div class="col-12">
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5 class="card-title mb-0">Welcome to Macula</h5>
+<div class="page-header">
+    <div>
+        <div class="page-eyebrow">
+            <i class="bi bi-activity"></i>
+            <span>Optical Practice Overview</span>
+        </div>
+        <h1 class="page-title">Good day, {{ current_user.username }}.</h1>
+        <p class="page-subtitle">Precision patient records, binocular prescriptions, and billing balances at a glance.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('clients.index') }}" class="btn-atelier btn-atelier-ghost">
+            <i class="bi bi-people"></i>
+            <span>Browse Clients</span>
+        </a>
+        <a href="{{ url_for('clients.add') }}" class="btn-atelier btn-atelier-primary">
+            <i class="bi bi-plus-lg"></i>
+            <span>New Client</span>
+        </a>
+    </div>
+</div>
+
+{% set pending_total = pending_payments | map(attribute='remaining_amount') | select('number') | sum %}
+
+<section class="kpi-grid" aria-label="Practice telemetry">
+    <article class="kpi-card kpi-card--cobalt">
+        <div class="kpi-top">
+            <div>
+                <div class="kpi-label">Registered Clients</div>
+                <div class="kpi-value font-mono-num">{{ clients_count }}</div>
             </div>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-4">
-                        <div class="card bg-primary text-white mb-3">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <h6 class="card-title">Total Clients</h6>
-                                        <h2 class="mb-0">{{ clients_count }}</h2>
-                                    </div>
-                                    <i class="bi bi-people fs-1"></i>
-                                </div>
-                            </div>
-                            <div class="card-footer d-flex align-items-center justify-content-between">
-                                <a class="small text-white stretched-link" href="{{ url_for('clients.index') }}">View Details</a>
-                                <div class="small text-white"><i class="bi bi-chevron-right"></i></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="card bg-success text-white mb-3">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <h6 class="card-title">Total Measurements</h6>
-                                        <h2 class="mb-0">{{ measurements_count }}</h2>
-                                    </div>
-                                    <i class="bi bi-eye fs-1"></i>
-                                </div>
-                            </div>
-                            <div class="card-footer d-flex align-items-center justify-content-between">
-                                <a class="small text-white stretched-link" href="{{ url_for('clients.index') }}">View Details</a>
-                                <div class="small text-white"><i class="bi bi-chevron-right"></i></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="card bg-warning text-white mb-3">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <h6 class="card-title">Pending Payments</h6>
-                                        <h2 class="mb-0">{{ pending_payments|length }}</h2>
-                                    </div>
-                                    <i class="bi bi-cash-coin fs-1"></i>
-                                </div>
-                            </div>
-                            <div class="card-footer d-flex align-items-center justify-content-between">
-                                <a class="small text-white stretched-link" href="#">View Details</a>
-                                <div class="small text-white"><i class="bi bi-chevron-right"></i></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="kpi-icon-ring">
+                <i class="bi bi-people"></i>
             </div>
         </div>
+        <div class="kpi-footer">
+            <span class="text-secondary">Active dossiers</span>
+            <a href="{{ url_for('clients.index') }}" class="kpi-link">
+                Open directory <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </article>
 
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="card-title mb-0">Recent Measurements</h5>
-                <a href="{{ url_for('clients.index') }}" class="btn btn-sm btn-primary">View All</a>
+    <article class="kpi-card kpi-card--emerald">
+        <div class="kpi-top">
+            <div>
+                <div class="kpi-label">Eye Measurements</div>
+                <div class="kpi-value font-mono-num">{{ measurements_count }}</div>
             </div>
-            <div class="card-body">
-                {% if recent_measurements %}
-                <div class="table-responsive">
-                    <table class="table table-hover">
-                        <thead>
-                            <tr>
-                                <th>Date</th>
-                                <th>Client</th>
-                                <th>Right Eye</th>
-                                <th>Left Eye</th>
-                                <th>Total</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for m in recent_measurements %}
-                            <tr>
-                                <td>{{ m.visit_date.strftime('%Y-%m-%d') }}</td>
-                                <td>
-                                    <a href="{{ url_for('clients.view', id=m.client.id) }}">
-                                        {{ m.client.first_name }} {{ m.client.last_name }}
-                                    </a>
-                                </td>
-                                <td>
-                                    {% if m.right_eye_sph is not none %}
-                                    {{ m.right_eye_sph }} / {{ m.right_eye_cyl or '' }} {{ m.right_eye_axis or '' }}
-                                    {% if m.right_eye_add %}(ADD: {{ m.right_eye_add }}){% endif %}
-                                    {% else %}-{% endif %}
-                                </td>
-                                <td>
-                                    {% if m.left_eye_sph is not none %}
-                                    {{ m.left_eye_sph }} / {{ m.left_eye_cyl or '' }} {{ m.left_eye_axis or '' }}
-                                    {% if m.left_eye_add %}(ADD: {{ m.left_eye_add }}){% endif %}
-                                    {% else %}-{% endif %}
-                                </td>
-                                <td>{{ "%.2f"|format(m.total_amount) }}</td>
-                                <td>
-                                    {% if m.remaining_amount > 0 %}
-                                    <span class="badge bg-warning">Pending</span>
-                                    {% else %}
-                                    <span class="badge bg-success">Paid</span>
-                                    {% endif %}
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+            <div class="kpi-icon-ring">
+                <i class="bi bi-eye"></i>
+            </div>
+        </div>
+        <div class="kpi-footer">
+            <span class="text-secondary">OD / OS prescriptions</span>
+            <a href="{{ url_for('clients.index') }}" class="kpi-link">
+                Add Rx <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </article>
+
+    <article class="kpi-card kpi-card--amber">
+        <div class="kpi-top">
+            <div>
+                <div class="kpi-label">Pending Balances</div>
+                <div class="kpi-value font-mono-num">{{ pending_payments|length }}</div>
+            </div>
+            <div class="kpi-icon-ring">
+                <i class="bi bi-cash-coin"></i>
+            </div>
+        </div>
+        <div class="kpi-footer">
+            <span class="text-secondary font-mono-num">{{ pending_total|currency }} outstanding</span>
+            <a href="#pending-payments-section" class="kpi-link">
+                Review ledger <i class="bi bi-arrow-down"></i>
+            </a>
+        </div>
+    </article>
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <section class="atelier-card h-100">
+            <div class="atelier-card-header">
+                <h2 class="atelier-card-title">
+                    <i class="bi bi-eyeglasses text-primary"></i>
+                    <span>Recent Measurements</span>
+                </h2>
+                <a href="{{ url_for('clients.index') }}" class="btn-atelier btn-atelier-soft py-1 px-3">View All</a>
+            </div>
+            {% if recent_measurements %}
+            <div class="table-responsive">
+                <table class="atelier-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Client</th>
+                            <th>Prescription (OD / OS)</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in recent_measurements %}
+                        <tr>
+                            <td class="font-mono-num small text-secondary">{{ m.visit_date.strftime('%Y-%m-%d') }}</td>
+                            <td>
+                                <a href="{{ url_for('clients.view', id=m.client.id) }}" class="fw-semibold text-decoration-none">
+                                    {{ m.client.first_name }} {{ m.client.last_name }}
+                                </a>
+                            </td>
+                            <td>
+                                {% set od_rx = m.get_compact_rx('right') %}
+                                {% set os_rx = m.get_compact_rx('left') %}
+                                <div class="d-flex flex-column gap-1">
+                                    <span class="rx-pill">
+                                        <span class="rx-pill-tag">OD</span>
+                                        {{ od_rx if od_rx is not none else '—' }}
+                                    </span>
+                                    <span class="rx-pill">
+                                        <span class="rx-pill-tag rx-pill-tag--os">OS</span>
+                                        {{ os_rx if os_rx is not none else '—' }}
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="font-mono-num fw-semibold">{{ m.total_amount|currency }}</td>
+                            <td>
+                                {% if (m.remaining_amount or 0) > 0 %}
+                                <span class="status-pill status-pill--pending">Pending</span>
+                                {% else %}
+                                <span class="status-pill status-pill--paid">Settled</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="atelier-card-body text-center py-5">
+                <i class="bi bi-eye fs-1 text-secondary opacity-50 d-block mb-2"></i>
+                <p class="mb-3 text-secondary">No eye measurements recorded yet.</p>
+                <a href="{{ url_for('clients.add') }}" class="btn-atelier btn-atelier-primary">Add your first client</a>
+            </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <div class="col-lg-4" id="pending-payments-section">
+        <section class="atelier-card h-100">
+            <div class="atelier-card-header">
+                <h2 class="atelier-card-title">
+                    <i class="bi bi-wallet2 text-warning"></i>
+                    <span>Pending Payments</span>
+                </h2>
+                <span class="status-pill status-pill--pending font-mono-num">{{ pending_payments|length }}</span>
+            </div>
+            <div class="atelier-card-body">
+                {% if pending_payments %}
+                <div class="d-grid gap-3">
+                    {% for p in pending_payments[:6] %}
+                    <a href="{{ url_for('clients.view', id=p.client.id) }}"
+                       class="d-flex align-items-center justify-content-between p-3 rounded-3 text-decoration-none"
+                       style="background: var(--bg-subtle); border: 1px solid var(--border-hairline);">
+                        <div>
+                            <div class="fw-semibold" style="color: var(--ink-primary);">
+                                {{ p.client.first_name }} {{ p.client.last_name }}
+                            </div>
+                            <div class="font-mono-num small text-secondary">{{ p.visit_date.strftime('%Y-%m-%d') }}</div>
+                        </div>
+                        <div class="text-end">
+                            <div class="font-mono-num fw-bold" style="color: var(--iris-amber);">
+                                {{ p.remaining_amount|currency }}
+                            </div>
+                            <div class="font-mono-num small text-secondary">of {{ p.total_amount|currency }}</div>
+                        </div>
+                    </a>
+                    {% endfor %}
                 </div>
                 {% else %}
-                <div class="alert alert-info mb-0">No measurements found. <a href="{{ url_for('clients.index') }}">Add your first client</a> to get started.</div>
+                <div class="text-center py-4">
+                    <i class="bi bi-check2-circle fs-1 text-success opacity-75 d-block mb-2"></i>
+                    <p class="mb-0 text-secondary small">All client balances are settled.</p>
+                </div>
                 {% endif %}
             </div>
-        </div>
+        </section>
     </div>
 </div>
 {% endblock %}

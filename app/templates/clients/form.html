@@ -3,69 +3,99 @@
 {% block title %}{{ title }}{% endblock %}
 
 {% block content %}
-<div class="card">
-    <div class="card-header">
-        <h5 class="card-title mb-0">{{ title }}</h5>
+<div class="page-header">
+    <div>
+        <div class="page-eyebrow">
+            <i class="bi bi-person-vcard"></i>
+            <span>Client Dossier</span>
+        </div>
+        <h1 class="page-title">{{ title }}</h1>
+        <p class="page-subtitle">Record patient demographics, contact details, and social security status.</p>
     </div>
-    <div class="card-body">
-        <form method="POST">
+    <a href="{{ url_for('clients.view', id=client.id) if client is defined else url_for('clients.index') }}" class="btn-atelier btn-atelier-ghost">
+        <i class="bi bi-arrow-left"></i>
+        <span>Back</span>
+    </a>
+</div>
+
+<section class="atelier-card mx-auto" style="max-width: 860px;">
+    <div class="atelier-card-header">
+        <h2 class="atelier-card-title">
+            <i class="bi bi-sliders text-primary"></i>
+            <span>Patient Profile Form</span>
+        </h2>
+    </div>
+    <div class="atelier-card-body">
+        <form method="POST" novalidate>
             {{ form.hidden_tag() }}
-            <div class="row mb-3">
+
+            <div class="row g-3 mb-4">
                 <div class="col-md-6">
                     {{ form.first_name.label(class="form-label") }}
-                    {{ form.first_name(class="form-control") }}
+                    {{ form.first_name(class="form-control", placeholder="e.g. Nadia") }}
+                    {% for error in form.first_name.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
                 </div>
                 <div class="col-md-6">
                     {{ form.last_name.label(class="form-label") }}
-                    {{ form.last_name(class="form-control") }}
+                    {{ form.last_name(class="form-control", placeholder="e.g. Benali") }}
+                    {% for error in form.last_name.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
                 </div>
             </div>
-            <div class="row mb-3">
+
+            <div class="row g-3 mb-4">
                 <div class="col-md-6">
                     {{ form.phone_number.label(class="form-label") }}
-                    {{ form.phone_number(class="form-control") }}
+                    {{ form.phone_number(class="form-control", placeholder="+212 6 00 00 00 00") }}
+                    {% for error in form.phone_number.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
                 </div>
                 <div class="col-md-6">
                     {{ form.profession.label(class="form-label") }}
-                    {{ form.profession(class="form-control") }}
+                    {{ form.profession(class="form-control", placeholder="e.g. Architect") }}
+                    {% for error in form.profession.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
                 </div>
             </div>
-            <div class="row mb-3">
+
+            <div class="row g-3 mb-4 align-items-end">
                 <div class="col-md-4">
                     {{ form.gender.label(class="form-label") }}
                     {{ form.gender(class="form-select") }}
+                    {% for error in form.gender.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
                 </div>
                 <div class="col-md-4">
                     {{ form.birth_date.label(class="form-label") }}
-                    {{ form.birth_date(class="form-control") }}
+                    {{ form.birth_date(class="form-control", type="date") }}
+                    {% for error in form.birth_date.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
                 </div>
-                <div class="col-md-4 d-flex align-items-end">
-                    <div class="form-check form-switch">
-                        {{ form.social_security(class="form-check-input", role="switch") }}
-                        {{ form.social_security.label(class="form-check-label") }}
+                <div class="col-md-4">
+                    <div class="p-2 px-3 rounded-3 d-flex align-items-center justify-content-between"
+                         style="background: var(--bg-subtle); border: 1px solid var(--border-hairline);">
+                        {{ form.social_security.label(class="form-check-label small fw-semibold mb-0") }}
+                        <div class="form-check form-switch mb-0">
+                            {{ form.social_security(class="form-check-input", role="switch") }}
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                <a href="{{ url_for('clients.index') }}" class="btn btn-secondary me-md-2">Cancel</a>
-                {{ form.submit(class="btn btn-primary") }}
+
+            <div class="d-flex flex-wrap justify-content-end gap-2 pt-3 border-top" style="border-color: var(--border-hairline) !important;">
+                <a href="{{ url_for('clients.view', id=client.id) if client is defined else url_for('clients.index') }}" class="btn-atelier btn-atelier-ghost">
+                    Cancel
+                </a>
+                {{ form.submit(class="btn-atelier btn-atelier-primary") }}
             </div>
         </form>
     </div>
-</div>
-{% endblock %}
-
-{% block scripts %}
-<script>
-    // Initialize date picker
-    document.addEventListener('DOMContentLoaded', function() {
-        const birthDate = document.getElementById('birth_date');
-        if (birthDate) {
-            new Datepicker(birthDate, {
-                format: 'yyyy-mm-dd',
-                autohide: true
-            });
-        }
-    });
-</script>
+</section>
 {% endblock %}

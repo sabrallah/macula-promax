@@ -38,6 +38,8 @@ Thumbs.db
 
 # Project specific
 instance/
+app.db
+*.db
 .coverage
 htmlcov/
 

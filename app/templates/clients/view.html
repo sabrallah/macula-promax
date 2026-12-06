@@ -1,174 +1,283 @@
 {% extends "base.html" %}
 
-{% block title %}{{ client.first_name }} {{ client.last_name }} - Client Details{% endblock %}
+{% block title %}{{ client.first_name }} {{ client.last_name }} · Dossier{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1>{{ client.first_name }} {{ client.last_name }}</h1>
-    <div>
-        <a href="{{ url_for('clients.edit', id=client.id) }}" class="btn btn-warning me-2">
-            <i class="bi bi-pencil"></i> Edit
+<div class="page-header">
+    <div class="d-flex align-items-center gap-3">
+        <span class="client-monogram" style="width: 56px; height: 56px; font-size: 1.65rem; border-radius: 16px;">
+            {{ client.first_name[:1] }}{{ client.last_name[:1] }}
+        </span>
+        <div>
+            <div class="page-eyebrow">
+                <i class="bi bi-person-badge"></i>
+                <span>Client Dossier #{{ client.id }}</span>
+            </div>
+            <h1 class="page-title">{{ client.first_name }} {{ client.last_name }}</h1>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('clients.index') }}" class="btn-atelier btn-atelier-ghost">
+            <i class="bi bi-arrow-left"></i>
+            <span>Directory</span>
         </a>
-        <a href="{{ url_for('clients.add_measurement', id=client.id) }}" class="btn btn-success">
-            <i class="bi bi-plus-lg"></i> Add Measurement
+        <a href="{{ url_for('clients.edit', id=client.id) }}" class="btn-atelier btn-atelier-ghost">
+            <i class="bi bi-pencil"></i>
+            <span>Edit</span>
+        </a>
+        <a href="{{ url_for('clients.add_measurement', id=client.id) }}" class="btn-atelier btn-atelier-primary">
+            <i class="bi bi-plus-lg"></i>
+            <span>New Measurement</span>
         </a>
     </div>
 </div>
 
-<div class="row">
-    <div class="col-md-4">
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5 class="card-title mb-0">Client Information</h5>
+{% set total_billed = measurements | map(attribute='total_amount') | select('number') | sum %}
+{% set total_remaining = measurements | map(attribute='remaining_amount') | select('number') | sum %}
+{% set total_paid = measurements | map(attribute='advance_amount') | select('number') | sum %}
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <aside class="atelier-card mb-4">
+            <div class="atelier-card-header">
+                <h2 class="atelier-card-title">
+                    <i class="bi bi-card-list text-primary"></i>
+                    <span>Patient Profile</span>
+                </h2>
+                {% if client.social_security %}
+                <span class="status-pill status-pill--paid">Insured</span>
+                {% else %}
+                <span class="status-pill status-pill--neutral">Direct</span>
+                {% endif %}
             </div>
-            <div class="card-body">
-                <p><strong>Name:</strong> {{ client.first_name }} {{ client.last_name }}</p>
-                <p><strong>Phone:</strong> {{ client.phone_number or '-' }}</p>
-                <p><strong>Profession:</strong> {{ client.profession or '-' }}</p>
-                <p><strong>Gender:</strong> {{ client.gender|title }}</p>
-                <p><strong>Birth Date:</strong> {{ client.birth_date.strftime('%Y-%m-%d') if client.birth_date else '-' }}</p>
-                <p><strong>Social Security:</strong> {{ 'Yes' if client.social_security else 'No' }}</p>
-                <p><strong>Member Since:</strong> {{ client.created_at.strftime('%Y-%m-%d') }}</p>
+            <div class="atelier-card-body d-grid gap-3">
+                <div>
+                    <div class="form-label mb-0">Phone</div>
+                    <div class="font-mono-num">{{ client.phone_number or '—' }}</div>
+                </div>
+                <div>
+                    <div class="form-label mb-0">Profession</div>
+                    <div>{{ client.profession or '—' }}</div>
+                </div>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <div class="form-label mb-0">Category</div>
+                        <div>{{ client.gender|title }}</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-label mb-0">Birth Date</div>
+                        <div class="font-mono-num">{{ client.birth_date.strftime('%Y-%m-%d') if client.birth_date else '—' }}</div>
+                    </div>
+                </div>
+                <div>
+                    <div class="form-label mb-0">Member Since</div>
+                    <div class="font-mono-num text-secondary">{{ client.created_at.strftime('%Y-%m-%d') }}</div>
+                </div>
             </div>
-        </div>
+        </aside>
+
+        <aside class="atelier-card">
+            <div class="atelier-card-header">
+                <h2 class="atelier-card-title">
+                    <i class="bi bi-receipt text-success"></i>
+                    <span>Billing Summary</span>
+                </h2>
+                <span class="rx-pill">{{ measurements|length }} visits</span>
+            </div>
+            <div class="atelier-card-body d-grid gap-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-secondary small">Total Billed</span>
+                    <span class="font-mono-num fw-bold">{{ total_billed|currency }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-secondary small">Paid / Advance</span>
+                    <span class="font-mono-num fw-semibold text-success">{{ total_paid|currency }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top" style="border-color: var(--border-hairline) !important;">
+                    <span class="text-secondary small">Outstanding</span>
+                    <span class="font-mono-num fw-bold" style="color: {% if total_remaining > 0 %}var(--iris-amber){% else %}var(--iris-emerald){% endif %};">
+                        {{ total_remaining|currency }}
+                    </span>
+                </div>
+                {% set pct = (total_paid / total_billed * 100) if total_billed > 0 else 100 %}
+                <div class="billing-meter" aria-label="Payment progress">
+                    <div class="billing-meter-fill" style="width: {{ [100, pct]|min|round(0) }}%;"></div>
+                </div>
+            </div>
+        </aside>
     </div>
-    <div class="col-md-8">
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="card-title mb-0">Measurements</h5>
+
+    <div class="col-lg-8">
+        <section class="atelier-card">
+            <div class="atelier-card-header">
+                <h2 class="atelier-card-title">
+                    <i class="bi bi-eyeglasses text-primary"></i>
+                    <span>Prescription &amp; Visit History</span>
+                </h2>
             </div>
-            <div class="card-body">
-                {% if client.measurements.count() > 0 %}
-                <div class="table-responsive">
-                    <table class="table table-hover">
-                        <thead>
-                            <tr>
-                                <th>Date</th>
-                                <th>Right Eye</th>
-                                <th>Left Eye</th>
-                                <th>Total</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for measurement in measurements %}
-                            <tr>
-                                <td>{{ measurement.visit_date.strftime('%Y-%m-%d') }}</td>
-                                <td>
-                                    {% if measurement.right_eye_sph is not none %}
-                                    {{ measurement.right_eye_sph }} / {{ measurement.right_eye_cyl or '' }} {{ measurement.right_eye_axis or '' }}
-                                    {% if measurement.right_eye_add %}(ADD: {{ measurement.right_eye_add }}){% endif %}
-                                    {% else %}-{% endif %}
-                                </td>
-                                <td>
-                                    {% if measurement.left_eye_sph is not none %}
-                                    {{ measurement.left_eye_sph }} / {{ measurement.left_eye_cyl or '' }} {{ measurement.left_eye_axis or '' }}
-                                    {% if measurement.left_eye_add %}(ADD: {{ measurement.left_eye_add }}){% endif %}
-                                    {% else %}-{% endif %}
-                                </td>
-                                <td>{{ "%.2f"|format(measurement.total_amount) }}</td>
-                                <td>
-                                    <a href="#" class="btn btn-sm btn-info" data-bs-toggle="modal" 
-                                       data-bs-target="#measurementModal{{ measurement.id }}">
+
+            {% if measurements %}
+            <div class="table-responsive">
+                <table class="atelier-table">
+                    <thead>
+                        <tr>
+                            <th>Visit Date</th>
+                            <th>Right Eye (OD)</th>
+                            <th>Left Eye (OS)</th>
+                            <th>Total</th>
+                            <th>Balance</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for measurement in measurements %}
+                        {% set od_rx = measurement.get_compact_rx('right') %}
+                        {% set os_rx = measurement.get_compact_rx('left') %}
+                        <tr>
+                            <td class="font-mono-num small text-secondary">{{ measurement.visit_date.strftime('%Y-%m-%d') }}</td>
+                            <td>
+                                {% if od_rx is not none %}
+                                <span class="rx-pill">{{ od_rx }}</span>
+                                {% else %}—{% endif %}
+                            </td>
+                            <td>
+                                {% if os_rx is not none %}
+                                <span class="rx-pill">{{ os_rx }}</span>
+                                {% else %}—{% endif %}
+                            </td>
+                            <td class="font-mono-num fw-semibold">{{ measurement.total_amount|currency }}</td>
+                            <td>
+                                {% if (measurement.remaining_amount or 0) > 0 %}
+                                <span class="status-pill status-pill--pending font-mono-num">{{ measurement.remaining_amount|currency }}</span>
+                                {% else %}
+                                <span class="status-pill status-pill--paid">Settled</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <button type="button" class="btn-atelier btn-atelier-soft py-1 px-2"
+                                            data-bs-toggle="modal" data-bs-target="#measurementModal{{ measurement.id }}" title="Inspect Prescription">
                                         <i class="bi bi-eye"></i>
-                                    </a>
-                                    <form action="{{ url_for('clients.delete_measurement', client_id=client.id, measurement_id=measurement.id) }}" 
+                                    </button>
+                                    <form action="{{ url_for('clients.delete_measurement', client_id=client.id, measurement_id=measurement.id) }}"
                                           method="POST" class="d-inline">
-                                        <button type="submit" class="btn btn-sm btn-danger" 
-                                                onclick="return confirm('Are you sure you want to delete this measurement?')">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn-atelier btn-atelier-danger py-1 px-2"
+                                                onclick="return confirm('Are you sure you want to delete this measurement?')" title="Delete Measurement">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </form>
-                                </td>
-                            </tr>
-                            
-                            <!-- Measurement Details Modal -->
-                            <div class="modal fade" id="measurementModal{{ measurement.id }}" tabindex="-1">
-                                <div class="modal-dialog modal-lg">
-                                    <div class="modal-content">
-                                        <div class="modal-header">
-                                            <h5 class="modal-title">Measurement Details</h5>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                        </div>
-                                        <div class="modal-body">
-                                            <div class="row">
-                                                <div class="col-md-6">
-                                                    <h6>Right Eye</h6>
-                                                    <p>SPH: {{ measurement.right_eye_sph or '-' }}</p>
-                                                    <p>CYL: {{ measurement.right_eye_cyl or '-' }}</p>
-                                                    <p>AXIS: {{ measurement.right_eye_axis or '-' }}</p>
-                                                    <p>ADD: {{ measurement.right_eye_add or '-' }}</p>
-                                                    <p>EP: {{ measurement.right_eye_ep or '-' }}</p>
-                                                    <p>HP: {{ measurement.right_eye_hp or '-' }}</p>
-                                                    <p>Prism: {{ measurement.right_eye_prism or '-' }}</p>
-                                                    <p>Prism Axis: {{ measurement.right_eye_prism_axis or '-' }}</p>
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <h6>Left Eye</h6>
-                                                    <p>SPH: {{ measurement.left_eye_sph or '-' }}</p>
-                                                    <p>CYL: {{ measurement.left_eye_cyl or '-' }}</p>
-                                                    <p>AXIS: {{ measurement.left_eye_axis or '-' }}</p>
-                                                    <p>ADD: {{ measurement.left_eye_add or '-' }}</p>
-                                                    <p>EP: {{ measurement.left_eye_ep or '-' }}</p>
-                                                    <p>HP: {{ measurement.left_eye_hp or '-' }}</p>
-                                                    <p>Prism: {{ measurement.left_eye_prism or '-' }}</p>
-                                                    <p>Prism Axis: {{ measurement.left_eye_prism_axis or '-' }}</p>
-                                                </div>
-                                            </div>
-                                            <hr>
-                                            <div class="row">
-                                                <div class="col-md-12">
-                                                    <h6>Treatments</h6>
-                                                    <p>
-                                                        {% if measurement.treatments %}
-                                                            {% for treatment in measurement.treatments %}
-                                                                <span class="badge bg-primary me-1">{{ treatment|title|replace('_', ' ') }}</span>
-                                                            {% endfor %}
-                                                        {% else %}
-                                                            No treatments selected
-                                                        {% endif %}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <hr>
-                                            <div class="row">
-                                                <div class="col-md-4">
-                                                    <p><strong>Total Amount:</strong> {{ "%.2f"|format(measurement.total_amount) }}</p>
-                                                </div>
-                                                <div class="col-md-4">
-                                                    <p><strong>Advance:</strong> {{ "%.2f"|format(measurement.advance_amount) }}</p>
-                                                </div>
-                                                <div class="col-md-4">
-                                                    <p><strong>Remaining:</strong> {{ "%.2f"|format(measurement.remaining_amount) }}</p>
-                                                </div>
-                                            </div>
-                                            {% if measurement.notes %}
-                                            <div class="row">
-                                                <div class="col-md-12">
-                                                    <h6>Notes</h6>
-                                                    <p>{{ measurement.notes }}</p>
-                                                </div>
-                                            </div>
-                                            {% endif %}
-                                        </div>
-                                        <div class="modal-footer">
-                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                        </div>
-                                    </div>
                                 </div>
-                            </div>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% else %}
+            <div class="atelier-card-body text-center py-5">
+                <i class="bi bi-eyeglasses fs-1 text-secondary opacity-50 d-block mb-2"></i>
+                <p class="text-secondary mb-3">No optical measurements found for this client.</p>
+                <a href="{{ url_for('clients.add_measurement', id=client.id) }}" class="btn-atelier btn-atelier-primary">
+                    Add First Measurement
+                </a>
+            </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+
+{% macro render_modal_eye(badge, panel_class, accent_var, sph, cyl, axis, add, ep, hp, prism, prism_axis) %}
+<div class="col-md-6">
+    <div class="eye-panel {{ panel_class }} p-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="eye-badge">{{ badge }}</span>
+            <svg viewBox="0 0 220 220" width="58" height="58" aria-hidden="true">
+                <circle cx="110" cy="110" r="88" fill="none" stroke="var(--border-strong)" stroke-width="4"/>
+                <line x1="22" y1="110" x2="198" y2="110" stroke="var(--border-hairline)" stroke-width="3" stroke-dasharray="8 8"/>
+                <line x1="110" y1="22" x2="110" y2="198" stroke="var(--border-hairline)" stroke-width="3" stroke-dasharray="8 8"/>
+                <g class="lens-axis-needle" data-modal-axis="{{ axis if axis is not none else 90 }}">
+                    <line x1="28" y1="110" x2="192" y2="110" stroke="{{ accent_var }}" stroke-width="6" stroke-linecap="round"/>
+                    <circle cx="110" cy="110" r="10" fill="{{ accent_var }}"/>
+                </g>
+            </svg>
+        </div>
+        <div class="row g-2 font-mono-num small">
+            <div class="col-6"><strong>SPH:</strong> {{ sph if sph is not none else '—' }}</div>
+            <div class="col-6"><strong>CYL:</strong> {{ cyl if cyl is not none else '—' }}</div>
+            <div class="col-6"><strong>AXIS:</strong> {{ axis ~ '°' if axis is not none else '—' }}</div>
+            <div class="col-6"><strong>ADD:</strong> {{ add if add is not none else '—' }}</div>
+            <div class="col-6"><strong>EP / HP:</strong> {{ ep if ep is not none else '—' }} / {{ hp if hp is not none else '—' }}</div>
+            <div class="col-6"><strong>Prism:</strong> {{ prism if prism is not none else '—' }} ({{ prism_axis ~ '°' if prism_axis is not none else '—' }})</div>
+        </div>
+    </div>
+</div>
+{% endmacro %}
+
+{% for measurement in measurements %}
+<div class="modal fade" id="measurementModal{{ measurement.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <div class="page-eyebrow mb-0">Optical Prescription Slip</div>
+                    <h5 class="modal-title font-display fs-4 mb-0">
+                        {{ client.first_name }} {{ client.last_name }} · {{ measurement.visit_date.strftime('%Y-%m-%d') }}
+                    </h5>
                 </div>
-                {% else %}
-                <div class="alert alert-info">
-                    No measurements found for this client. 
-                    <a href="{{ url_for('clients.add_measurement', id=client.id) }}" class="alert-link">Add the first measurement</a>.
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-3 mb-4">
+                    {{ render_modal_eye('OD · RIGHT EYE', 'eye-panel--od', 'var(--iris-cobalt)', measurement.right_eye_sph, measurement.right_eye_cyl, measurement.right_eye_axis, measurement.right_eye_add, measurement.right_eye_ep, measurement.right_eye_hp, measurement.right_eye_prism, measurement.right_eye_prism_axis) }}
+                    {{ render_modal_eye('OS · LEFT EYE', 'eye-panel--os', 'var(--iris-emerald)', measurement.left_eye_sph, measurement.left_eye_cyl, measurement.left_eye_axis, measurement.left_eye_add, measurement.left_eye_ep, measurement.left_eye_hp, measurement.left_eye_prism, measurement.left_eye_prism_axis) }}
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-label">Lens Treatments &amp; Coatings</div>
+                    {% if measurement.treatments %}
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for treatment in measurement.treatments %}
+                            <span class="rx-pill">{{ treatment|replace('_', ' ')|title }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <span class="text-secondary small">No coatings selected</span>
+                    {% endif %}
+                </div>
+
+                <div class="row g-3 p-3 rounded-3 mb-3" style="background: var(--bg-subtle); border: 1px solid var(--border-hairline);">
+                    <div class="col-4">
+                        <div class="form-label mb-0">Total</div>
+                        <div class="font-mono-num fw-bold">{{ measurement.total_amount|currency }}</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="form-label mb-0">Advance</div>
+                        <div class="font-mono-num text-success fw-semibold">{{ measurement.advance_amount|currency }}</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="form-label mb-0">Remaining</div>
+                        <div class="font-mono-num fw-bold">{{ measurement.remaining_amount|currency }}</div>
+                    </div>
+                </div>
+
+                {% if measurement.notes %}
+                <div>
+                    <div class="form-label">Clinical Notes</div>
+                    <p class="mb-0 text-secondary">{{ measurement.notes }}</p>
                 </div>
                 {% endif %}
+            </div>
+            <div class="modal-footer no-print">
+                <button type="button" class="btn-atelier btn-atelier-ghost" onclick="window.print()">
+                    <i class="bi bi-printer"></i>
+                    <span>Print Rx</span>
+                </button>
+                <button type="button" class="btn-atelier btn-atelier-primary" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>
 </div>
+{% endfor %}
 {% endblock %}

@@ -3,54 +3,117 @@
 {% block title %}Clients{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1>Clients</h1>
-    <a href="{{ url_for('clients.add') }}" class="btn btn-primary">
-        <i class="bi bi-plus-lg"></i> Add Client
+<div class="page-header">
+    <div>
+        <div class="page-eyebrow">
+            <i class="bi bi-folder2-open"></i>
+            <span>Patient Directory</span>
+        </div>
+        <h1 class="page-title">Clients</h1>
+        <p class="page-subtitle">Search dossiers instantly, review optical history, or record a new prescription.</p>
+    </div>
+    <a href="{{ url_for('clients.add') }}" class="btn-atelier btn-atelier-primary">
+        <i class="bi bi-plus-lg"></i>
+        <span>Add Client</span>
     </a>
 </div>
 
-<div class="card">
-    <div class="card-body">
-        <div class="table-responsive">
-            <table class="table table-hover">
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Phone</th>
-                        <th>Gender</th>
-                        <th>Social Security</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for client in clients %}
-                    <tr>
-                        <td>{{ client.first_name }} {{ client.last_name }}</td>
-                        <td>{{ client.phone_number or '-' }}</td>
-                        <td>{{ client.gender|title }}</td>
-                        <td>{{ 'Yes' if client.social_security else 'No' }}</td>
-                        <td>
-                            <a href="{{ url_for('clients.view', id=client.id) }}" class="btn btn-sm btn-info">
-                                <i class="bi bi-eye"></i>
-                            </a>
-                            <a href="{{ url_for('clients.edit', id=client.id) }}" class="btn btn-sm btn-warning">
-                                <i class="bi bi-pencil"></i>
-                            </a>
-                            <a href="{{ url_for('clients.add_measurement', id=client.id) }}" 
-                               class="btn btn-sm btn-success" title="Add Measurement">
-                                <i class="bi bi-plus-circle"></i> Measurement
-                            </a>
-                        </td>
-                    </tr>
-                    {% else %}
-                    <tr>
-                        <td colspan="5" class="text-center">No clients found. <a href="{{ url_for('clients.add') }}">Add your first client</a>.</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+{% if clients_with_counts %}
+<div class="directory-toolbar">
+    <div class="search-optical">
+        <i class="bi bi-search search-optical-icon"></i>
+        <input type="search" id="clientSearchInput" placeholder="Search by name, phone, or profession…" aria-label="Search clients">
+        <span class="search-kbd">/</span>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <div class="filter-pills" role="group" aria-label="Filter clients">
+            <button type="button" class="filter-chip is-active" data-client-filter="all">All</button>
+            <button type="button" class="filter-chip" data-client-filter="male">Male</button>
+            <button type="button" class="filter-chip" data-client-filter="female">Female</button>
+            <button type="button" class="filter-chip" data-client-filter="kid">Kid</button>
+            <button type="button" class="filter-chip" data-client-filter="social">Social Security</button>
         </div>
+        <span id="clientsVisibleCount" class="status-pill status-pill--neutral font-mono-num">{{ clients_with_counts|length }} / {{ clients_with_counts|length }}</span>
     </div>
 </div>
+{% endif %}
+
+<section class="atelier-card">
+    <div class="table-responsive">
+        <table class="atelier-table">
+            <thead>
+                <tr>
+                    <th>Client</th>
+                    <th>Contact</th>
+                    <th>Category</th>
+                    <th>Coverage</th>
+                    <th>Visits</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for client, measurement_count in clients_with_counts %}
+                <tr data-client-row
+                    data-search="{{ client.first_name }} {{ client.last_name }} {{ client.phone_number or '' }} {{ client.profession or '' }}"
+                    data-gender="{{ client.gender }}"
+                    data-social="{{ 'true' if client.social_security else 'false' }}">
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="client-monogram">{{ client.first_name[:1] }}{{ client.last_name[:1] }}</span>
+                            <div>
+                                <a href="{{ url_for('clients.view', id=client.id) }}" class="fw-semibold text-decoration-none" style="color: var(--ink-primary);">
+                                    {{ client.first_name }} {{ client.last_name }}
+                                </a>
+                                {% if client.profession %}
+                                <div class="small text-secondary">{{ client.profession }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    <td class="font-mono-num small text-secondary">{{ client.phone_number or '—' }}</td>
+                    <td>
+                        <span class="status-pill status-pill--neutral">{{ client.gender|title }}</span>
+                    </td>
+                    <td>
+                        {% if client.social_security %}
+                        <span class="status-pill status-pill--paid">Insured</span>
+                        {% else %}
+                        <span class="status-pill status-pill--neutral">Direct</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="rx-pill">{{ measurement_count }} Rx</span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                            <a href="{{ url_for('clients.view', id=client.id) }}" class="btn-atelier btn-atelier-ghost py-1 px-2" title="View Dossier">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ url_for('clients.edit', id=client.id) }}" class="btn-atelier btn-atelier-ghost py-1 px-2" title="Edit Client">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{{ url_for('clients.add_measurement', id=client.id) }}" class="btn-atelier btn-atelier-soft py-1 px-3" title="Add Measurement">
+                                <i class="bi bi-plus-circle"></i>
+                                <span>Rx</span>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center py-5">
+                        <i class="bi bi-people fs-1 text-secondary opacity-50 d-block mb-2"></i>
+                        <p class="text-secondary mb-3">No clients found in your registry yet.</p>
+                        <a href="{{ url_for('clients.add') }}" class="btn-atelier btn-atelier-primary">Add your first client</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div id="clientsEmptyFilter" class="atelier-card-body text-center py-4 text-secondary" hidden>
+        No clients match the current search or filter.
+    </div>
+</section>
 {% endblock %}

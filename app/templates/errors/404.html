@@ -3,12 +3,16 @@
 {% block title %}Page Not Found{% endblock %}
 
 {% block content %}
-<div class="container text-center py-5">
-    <div class="display-1 text-muted mb-5">404</div>
-    <h1 class="h2 mb-3">Oops.. You just found an error page..</h1>
-    <p class="h4 text-muted font-weight-normal mb-7">We are sorry but our service is currently not available…</p>
-    <a class="btn btn-primary" href="{{ url_for('main.index') }}">
-        <i class="bi bi-house-door me-2"></i>Go to Home
+<div class="atelier-card text-center py-5 px-4 mx-auto" style="max-width: 560px;">
+    <div class="page-eyebrow justify-content-center">
+        <i class="bi bi-bullseye"></i>
+        <span>Error 404</span>
+    </div>
+    <h1 class="font-display display-2 mb-2">Out of Focus</h1>
+    <p class="text-secondary mb-4">The optical record or page you requested could not be located.</p>
+    <a class="btn-atelier btn-atelier-primary" href="{{ url_for('main.index') }}">
+        <i class="bi bi-house-door"></i>
+        <span>Return to Dashboard</span>
     </a>
 </div>
 {% endblock %}
